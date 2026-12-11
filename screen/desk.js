@@ -14,6 +14,7 @@ let pending;
 
 const panels = {
   curriculum: ['培养安排', () => import('./views/curriculum.js')],
+  groups: ['群组认定', () => import('./views/groups.js')],
   allocation: ['资源占用', () => import('./views/allocation.js')],
   review: ['签署发布', () => import('./views/review.js')],
   editions: ['发布历史', () => import('./views/history.js')]
@@ -64,6 +65,13 @@ function renderOverview(plan) {
     el('span', '当前候选 v' + plan.version + ' · ' + plan.entrants + ' 人', 'fact'),
     el('span', plan.degreePassed ? '培养条件满足' : '培养问题 ' + plan.degreeIssues + ' 项', 'fact'),
     el('span', plan.capacityPassed ? '资源条件满足' : '资源超额 ' + plan.capacityIssues + ' 项', 'fact'));
+  if (plan.groupCount > 0) {
+    notices.append(el('span', '转入群组 ' + plan.groupCount + ' 个 · ' + plan.transferEntrants
+      + ' 人 · 普通新生 ' + plan.freshEntrants + ' 人', 'fact'));
+    if (!plan.equivalencePassed) {
+      notices.append(el('span', '批文认定问题 ' + plan.equivalenceIssues + ' 项', 'fact problem'));
+    }
+  }
   const tabs = el('nav', undefined, 'tabs');
   tabs.setAttribute('aria-label', '方案详情');
   for (const key of Object.keys(panels)) {
@@ -156,6 +164,21 @@ document.querySelector('[data-supply]').addEventListener('click', async () => {
   state('正在读取生效供给');
   try {
     const panel = await import('./views/supply.js');
+    if (turn !== requestId) return;
+    const content = await panel.render({ get, active: () => turn === requestId });
+    if (turn === requestId) view.replaceChildren(content);
+  } catch (error) {
+    if (turn === requestId) state(error.message, true);
+  }
+});
+document.querySelector('[data-approvals]').addEventListener('click', async () => {
+  const turn = ++requestId;
+  current = undefined;
+  markSelection();
+  selection.replaceChildren();
+  state('正在读取等效批文');
+  try {
+    const panel = await import('./views/approvals.js');
     if (turn !== requestId) return;
     const content = await panel.render({ get, active: () => turn === requestId });
     if (turn === requestId) view.replaceChildren(content);

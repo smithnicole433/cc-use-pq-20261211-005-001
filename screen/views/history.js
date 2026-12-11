@@ -1,5 +1,38 @@
 import { button, chooser, el, labeled, listing } from '../elements.js';
 
+const TYPE_LABELS = { full: '整课免修', theory: '免听理论·补实验' };
+
+function frozenGroups(snapshot) {
+  const groups = snapshot.plan.groups ?? [];
+  if (!groups.length) return null;
+  const approvals = new Map((snapshot.approvals ?? []).map(record => [record.id, record]));
+  return listing(groups.map(group => {
+    const approval = approvals.get(group.approval);
+    return group.id + ' · ' + group.title + ' · ' + group.size + ' 人 · 批文 ' + group.approval
+      + (approval ? '（' + TYPE_LABELS[approval.type] + '，上限 ' + approval.quota + '）' : '（批文依据已冻结）')
+      + (approval?.type === 'theory' ? ' · 实验补修第 ' + group.labTerm + ' 学期' : '');
+  }));
+}
+
+function frozenTracks(snapshot) {
+  const offerings = snapshot.audit?.capacity?.offerings ?? [];
+  if (!offerings.length) return null;
+  const items = offerings.flatMap(row => {
+    const lines = [];
+    if (row.theoryTrack) {
+      lines.push(row.title + ' · 第' + row.term + '学期 · 理论听课 ' + row.theoryTrack.heads
+        + ' 人 · ' + row.theoryTrack.sections + ' 班 · 教师 ' + row.theoryTrack.hours + 'h');
+    }
+    if (row.labTrack) {
+      lines.push(row.title + ' · 第' + row.term + '学期 · 进实验室 ' + row.labTrack.heads
+        + ' 人' + (row.labTrack.makeup ? '（含补做）' : '') + ' · ' + row.labTrack.sections
+        + ' 班 · 实验 ' + row.labTrack.hours + 'h');
+    }
+    return lines;
+  });
+  return listing(items);
+}
+
 function renderEdition(snapshot) {
   const { plan, note, stamp, audit } = snapshot;
   const pane = el('div');
@@ -11,6 +44,14 @@ function renderEdition(snapshot) {
       ...Object.values(plan.signatures).map(signature => signature.note),
       ...plan.offerings.map(row => row.course + ' · 第 ' + row.term + ' 学期')
     ]));
+  const groups = frozenGroups(snapshot);
+  if (groups) pane.append(el('h3', '发版冻结的群组与批文依据'), groups);
+  const tracks = frozenTracks(snapshot);
+  if (tracks) {
+    const details = el('details');
+    details.append(el('summary', '发版冻结的理论 / 实验分班构成'), tracks);
+    pane.append(details);
+  }
   return pane;
 }
 
@@ -22,6 +63,13 @@ function renderCompare(delta) {
       '基础学分 ' + delta.foundation.before + ' → ' + delta.foundation.after,
       ...delta.offerings.map(row => row.course + ' · ' + (row.before ?? '未安排') + ' → ' + (row.after ?? '未安排'))
     ]));
+  if (delta.groups?.length) {
+    panel.append(el('h3', '转入群组认定差异'), listing(delta.groups.map(change => {
+      const label = group => group ? group.id + ' ' + group.title + ' ' + group.size + ' 人/'
+        + group.approval + (group.labTerm ? '/补修第' + group.labTerm + '学期' : '') : '无';
+      return change.group + '：' + label(change.before) + ' → ' + label(change.after);
+    })));
+  }
   if (delta.resources.length) {
     panel.append(el('h3', '资源使用差异'), listing(delta.resources.map(row =>
       row.pool + ' · 第 ' + row.term + ' 学期 · ' + row.before + 'h → ' + row.after + 'h')));
@@ -85,7 +133,8 @@ export async function render(context) {
   for (const version of versions) {
     const row = el('li');
     row.append(button('版本 ' + version.edition, () => show('editions/' + version.edition, renderEdition)),
-      el('span', ' ' + version.title + ' · ' + version.entrants + ' 人'));
+      el('span', ' ' + version.title + ' · ' + version.entrants + ' 人'
+        + (version.groupCount ? ' · 转入群组 ' + version.groupCount : '')));
     versionsList.append(row);
   }
   pane.append(versionsList);

@@ -52,6 +52,7 @@ function planView(store, id, view, entry, query) {
   switch (view) {
     case 'curriculum': return store.curriculum(id);
     case 'allocation': return store.allocation(id);
+    case 'groups': return store.groups(id);
     case 'review': return store.review(id);
     case 'editions': return store.history(id);
     case 'activity': return store.activity(id, queryNumber(query, 'before'));
@@ -78,6 +79,13 @@ async function api(store, req, res, url) {
     return sendJSON(res, 200, store.catalog.inDependencyOrder().map(course => ({
       id: course.id, title: course.title
     })));
+  }
+  if (url.pathname === '/api/approvals') {
+    return sendJSON(res, 200, { approvals: store.approvalList() });
+  }
+  const approvalMatch = /^\/api\/approvals\/([A-Z0-9-]+)$/.exec(url.pathname);
+  if (approvalMatch) {
+    return sendJSON(res, 200, store.approvalDetail(approvalMatch[1]));
   }
   if (url.pathname === '/api/plans') {
     return sendJSON(res, 200, store.candidates({

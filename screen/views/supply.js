@@ -22,8 +22,14 @@ export async function render(context) {
       const data = await context.get('/api/portfolio/pool?' + query);
       if (turn !== version || chosen !== selection || !context.active()) return;
       details.replaceChildren(el('h3', data.budget.title),
-        data.offerings.length ? listing(data.offerings.map(group => group.title + ' · ' + group.sections
-          + ' 个班 · ' + group.hours + 'h · ' + group.entries.map(item => item.program + ' ' + item.entrants + ' 人').join('、')))
+        data.offerings.length ? listing(data.offerings.map(group => {
+          const trackText = data.budget.type === 'lab'
+            ? ' · 进实验室 ' + group.heads + ' 人' + (group.makeup ? '（含当期补做）' : '')
+            : ' · 实际听课 ' + group.heads + ' 人';
+          return group.title + ' · ' + group.sections + ' 个班 · ' + group.hours + 'h · '
+            + group.entries.map(item => item.program + ' ' + item.entrants + ' 人').join('、')
+            + trackText;
+        }))
           : el('p', '此资源暂无已生效的开课占用', 'muted'));
     } catch (error) {
       if (turn === version && chosen === selection && context.active()) {

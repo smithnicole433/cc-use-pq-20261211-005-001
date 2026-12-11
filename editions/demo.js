@@ -34,3 +34,14 @@ export function seed(store, count = 31) {
       data: { ...plan, title: plan.title + ' ' + suffix } });
   }
 }
+
+export function seedApprovals(store) {
+  if (store.approvalRecords().length) return;
+  const issue = (id, course, type, quota, status, request) => store.execute({
+    id, version: 0, request, action: 'approval-create',
+    data: { course, type, quota, status }
+  });
+  issue('DEMO-EQ-MATH-A', 'MATH-A', 'full', 24, 'confirmed', 'DEMO-EQ-MATH-A');
+  issue('DEMO-EQ-PHY-A', 'PHY-A', 'theory', 16, 'confirmed', 'DEMO-EQ-PHY-A');
+  issue('DEMO-EQ-MATE', 'MATE-A', 'theory', 12, 'pending', 'DEMO-EQ-MATE');
+}

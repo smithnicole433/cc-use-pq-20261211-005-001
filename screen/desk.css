@@ -35,6 +35,28 @@ button:disabled { opacity: .55; cursor: progress; }
 label { display: block; font-size: .9rem; }
 label > input, label > select { display: block; width: 100%; }
 .term-row { display: grid; grid-template-columns: minmax(0,2fr) minmax(56px,1fr) auto; gap: 8px; align-items: end; margin-block: 8px; }
+.group-row { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; align-items: end; margin-block: 10px; padding: 10px; border: 1px solid #e3dac8; border-radius: 8px; background: #fbf8f1; }
+.group-row .group-hint { grid-column: 1 / -1; line-height: 1.4; }
+.group-actions { grid-column: 1 / -1; display: flex; justify-content: flex-end; }
+.group-actions button { min-height: 36px; padding: 4px 12px; }
+.fact-line { font-size: .9rem; background: #f7f2ea; border-radius: 6px; padding: 8px 10px; }
+.cohort-card { border: 1px solid #e7dfd0; border-radius: 8px; padding: 10px 12px; margin-block: 10px; background: #fffdfa; min-width: 0; }
+.cohort-card h4 { margin: 0 0 6px; font-size: .95rem; }
+.cohort-term { margin-block: 6px; }
+.cohort-term .records { margin: 4px 0 0; }
+.cohort-term .records li { padding: 3px 0; font-size: .86rem; }
+.track-row { min-width: 0; }
+.track-line { margin: 3px 0; font-size: .86rem; }
+.approval-card { border: 1px solid #ded4c0; border-radius: 8px; padding: 10px 12px; margin-block: 10px; background: #fffdfa; min-width: 0; }
+.approval-card h3 { margin: 0 0 6px; font-size: 1rem; overflow-wrap: anywhere; }
+.approval-card .actions, .approval-card > button { margin-top: 8px; }
+.approval-card details { margin-top: 8px; }
+.approval-card form { margin-block: 8px; padding-block: 8px; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.tag { display: inline-block; font-size: .76rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: #ece4f6; color: #4e3b71; }
+.tag-pending { background: #f6ecd2; color: #7a5b17; }
+.tag-confirmed { background: #e2f0e2; color: #2f6b34; }
+.tag-revoked { background: #f4e0dc; color: #8a3125; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; }
 section.details { padding-top: 8px; }
 output { display: block; font-size: .88rem; min-height: 1.4em; }
@@ -43,4 +65,10 @@ output { display: block; font-size: .88rem; min-height: 1.4em; }
   .banner { padding-block: 14px; }
   .directory, .workspace { padding: 12px; }
   [data-plans] { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .toolbar .actions { width: 100%; }
+  .toolbar .actions button { flex: 1 1 auto; }
+  .group-row { grid-template-columns: minmax(0,1fr); }
+  .group-row .group-actions { grid-column: auto; }
+  .track-row .records { padding-left: 0; }
+  table, pre { max-width: 100%; }
 }

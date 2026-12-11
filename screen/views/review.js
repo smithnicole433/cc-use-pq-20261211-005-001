@@ -1,4 +1,5 @@
 import { el, form, input, labeled, listing } from '../elements.js';
+import { equivalenceText } from '../../curriculum/equivalence.js';
 
 const labels = { degree: '培养审阅', capacity: '资源审阅' };
 
@@ -11,6 +12,18 @@ export async function render(context) {
   const data = await context.get('review');
   const pane = el('section', undefined, 'pane');
   pane.append(el('h3', '签署发布'));
+
+  const equivalence = data.equivalence ?? { passed: true, evidence: [] };
+  pane.append(el('h3', '批文认定核对'),
+    el('p', equivalence.passed ? '群组批文均已生效，名额投影未突破核准上限'
+      : '存在 ' + equivalence.evidence.length + ' 项批文认定问题，须先在「群组认定」修正',
+      equivalence.passed ? 'muted' : 'problem'));
+  if (!equivalence.passed) {
+    const issues = el('ul', undefined, 'records problem');
+    for (const issue of equivalence.evidence) issues.append(el('li', equivalenceText(issue)));
+    pane.append(issues);
+  }
+
   for (const item of data.signatures) {
     const action = labels[item.key];
     const check = data[item.key];
@@ -25,11 +38,13 @@ export async function render(context) {
           data.version)));
     }
   }
-  if (data.signatures.every(item => item.valid)) {
+  if (data.signatures.every(item => item.valid) && equivalence.passed) {
     const note = input('note', 'text');
     note.maxLength = 160;
     pane.append(form('发布版本', [labeled('发布说明', note)], values =>
       context.submit('publish', { note: values.get('note') }, data.version)));
+  } else if (!equivalence.passed) {
+    pane.append(listing(['批文认定未通过，当前两项签署不能用于发版；修正批文绑定后旧签署将自动失效并重审。']));
   } else {
     pane.append(listing(['发布需要与当前候选和生效供给一致的两项签署。']));
   }
